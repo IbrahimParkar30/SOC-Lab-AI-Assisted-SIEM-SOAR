@@ -314,6 +314,6 @@ Each search covers up to 30 minutes before and five minutes after the alert, bou
 
 ## Author
 
-**Ibrahim Parvez Parkar** · [GitHub](https://github.com/IbrahimParkar30) · [LinkedIn](https://www.linkedin.com/in/ibrahim-parkar-39aa86218)
+**Ibrahim Parkar** · [GitHub](https://github.com/IbrahimParkar30) · [LinkedIn](https://www.linkedin.com/in/ibrahim-parkar-39aa86218)
 
 Independent cybersecurity project focused on alert triage, evidence collection and analyst decision-making.
