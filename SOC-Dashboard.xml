@@ -1,0 +1,104 @@
+<form version="1.1" theme="dark">
+  <label>SOC Lab | AI-assisted Incident Operations</label>
+  <description>Latest incident state within the selected event time range. AI verdicts are provisional; analyst verdicts are separate.</description>
+  <fieldset submitButton="false">
+    <input type="time" token="range">
+      <label>Incident activity period</label>
+      <default>
+        <earliest>-7d@d</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+  </fieldset>
+  <search id="incident_base">
+    <query>index=soc_incidents sourcetype="soc:incident" source="soc-lab" | spath | spath path=host output=incident_host | where isnotnull(incident_id) | stats latest(incident_host) as host latest(alert_name) as alert_name latest(severity) as severity latest(risk_score) as risk_score latest(status) as status latest(classification) as classification latest(analyst_verdict) as analyst_verdict latest(investigation) as investigation latest(mitre) as mitre latest(ai_confidence) as ai_confidence latest(_time) as _time by incident_id</query>
+    <earliest>$range.earliest$</earliest>
+    <latest>$range.latest$</latest>
+  </search>
+  <row>
+    <panel>
+      <single>
+        <title>Total incidents</title>
+        <search base="incident_base">
+          <query>| stats count as incidents</query>
+        </search>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Critical</title>
+        <search base="incident_base">
+          <query>| search severity=Critical | stats count as incidents</query>
+        </search>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>High</title>
+        <search base="incident_base">
+          <query>| search severity=High | stats count as incidents</query>
+        </search>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Pending review</title>
+        <search base="incident_base">
+          <query>| search status=needs_review | stats count as incidents</query>
+        </search>
+      </single>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <chart>
+        <title>Severity distribution</title>
+        <search base="incident_base">
+          <query>| stats count by severity</query>
+        </search>
+        <option name="charting.chart">pie</option>
+      </chart>
+    </panel>
+    <panel>
+      <chart>
+        <title>Analyst review status</title>
+        <search base="incident_base">
+          <query>| stats count by status</query>
+        </search>
+        <option name="charting.chart">bar</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <chart>
+        <title>Recent incident activity (latest updates)</title>
+        <search base="incident_base">
+          <query>| timechart span=1d count</query>
+        </search>
+        <option name="charting.chart">column</option>
+      </chart>
+    </panel>
+    <panel>
+      <chart>
+        <title>Investigation result</title>
+        <search base="incident_base">
+          <query>| stats count by investigation</query>
+        </search>
+        <option name="charting.chart">bar</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>Incidents — highest risk first</title>
+        <search base="incident_base">
+          <query>| sort 0 - risk_score - _time | eval updated=strftime(_time,"%Y-%m-%d %H:%M:%S") | table updated incident_id host alert_name severity risk_score status classification analyst_verdict mitre investigation ai_confidence</query>
+        </search>
+        <option name="count">15</option>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+  </row>
+</form>
